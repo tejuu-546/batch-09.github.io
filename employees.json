@@ -1,0 +1,50 @@
+[
+ {
+   "emp_id": 100,
+   "name": "Raju",
+   "salary": 50000,
+   "joining_date": "15-06-2021"
+ },
+ {
+   "emp_id": 101,
+   "name": "Siva",
+   "salary": 100000,
+   "joining_date": "2020/010/20"
+ },
+ {
+   "emp_id": 102,
+   "name": "Ram",
+   "salary": 90000,
+   "joining_date": "10-04-2022"
+ },
+ {
+   "emp_id": 103,
+   "name": "Lohith",
+   "salary": 25000,
+   "joining_date": "15-12-2021"
+ },
+ {
+   "emp_id": 104,
+   "name": "Murugan",
+   "salary": 150000,
+   "joining_date": "15-07-2021"
+ },
+ {
+   "emp_id": 105,
+   "name": "Govind",
+   "salary": 100000,
+   "joining_date": "20-08-2020"
+ },
+ {
+   "emp_id": 106,
+   "name": "Durga",
+   "salary": 200000,
+   "joining_date": "10-10-2022"
+ },
+ {
+   "emp_id": 107,
+   "name": "Lakshmi",
+   "salary": 200000,
+   "joining_date": "15-08-2021"
+ }
+]

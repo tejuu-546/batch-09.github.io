@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "name": "Raju",
+    "age": 15,
+    "marks": 70
+  },
+  {
+    "id": 2,
+    "name": "Siva",
+    "age": 20,
+    "marks": 95
+  },
+  {
+    "id": 3,
+    "name": "Ram",
+    "age": 25,
+    "marks": 85
+  },
+  {
+    "id": 4,
+    "name": "Lohith",
+    "age": 13,
+    "marks": 75
+  },
+  {
+    "id": 5,
+    "name": "Murugan",
+    "age": 12,
+    "marks": 100
+  },
+  {
+    "id": 6,
+    "name": "Govind",
+    "age": 20,
+    "marks": 95
+  },
+  {
+    "id": 7,
+    "name": "Durga",
+    "age": 16,
+    "marks": 94
+  },
+  {
+    "id": 8,
+    "name": "Lakshmi",
+    "age": 18,
+    "marks": 90
+  }
+]
