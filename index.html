@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+  <title>AI Study Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #6366f1;
+      --primary-light: #818cf8;
+      --primary-dark: #4f46e5;
+      --primary-bg: #eef2ff;
+      --secondary: #06b6d4;
+      --secondary-bg: #ecfeff;
+      --success: #10b981;
+      --success-bg: #d1fae5;
+      --warning: #f59e0b;
+      --warning-bg: #fef3c7;
+      --danger: #ef4444;
+      --danger-bg: #fee2e2;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --radius: 12px;
+      --radius-lg: 18px;
+      --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+      --shadow-lg: 0 8px 32px rgba(99,102,241,.12), 0 1px 4px rgba(0,0,0,.08);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* -- AUTH PAGES ------------------------------------------ */
+    #auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #06b6d4 100%);
+      padding: 20px;
+    }
+
+    .auth-card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .auth-logo .logo-icon {
+      font-size: 44px;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .auth-logo h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+    }
+    .auth-logo p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .auth-tabs {
+      display: flex;
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 28px;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: all .2s;
+    }
+    .auth-tab.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: var(--shadow);
+    }
+
+    .auth-form { display: flex; flex-direction: column; gap: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+    .form-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99,102,241,.12);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 20px;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      outline: none;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(99,102,241,.3); }
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: var(--border); }
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover { background: #059669; }
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+    .btn-full { width: 100%; }
+
+    .error-msg {
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+    .error-msg.show { display: block; }
+
+    /* -- APP LAYOUT ------------------------------------------- */
+    #app { display: none; min-height: 100vh; }
+
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+    }
+    .header-logo .logo-icon { font-size: 24px; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-bg);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--primary);
+    }
+    .user-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface2);
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .nav-tab {
+      padding: 7px 16px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    .nav-tab.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: var(--shadow);
+    }
+    .nav-tab:hover:not(.active) { color: var(--text); }
+
+    .app-body {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px;
+    }
+
+    /* -- VIEWS ------------------------------------------------- */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* -- WELCOME BANNER --------------------------------------- */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      color: #fff;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .welcome-banner h2 {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+    .welcome-banner p { font-size: 14px; opacity: .85; }
+    .welcome-banner .banner-icon { font-size: 56px; opacity: .9; }
+
+    /* -- STATS ROW -------------------------------------------- */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .stat-card .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 8px;
+    }
+    .stat-card .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -1px;
+    }
+    .stat-card .stat-sub {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+    .stat-card.primary { background: var(--primary-bg); border-color: #c7d2fe; }
+    .stat-card.primary .stat-value { color: var(--primary); }
+    .stat-card.success { background: var(--success-bg); border-color: #a7f3d0; }
+    .stat-card.success .stat-value { color: var(--success); }
+    .stat-card.warning { background: var(--warning-bg); border-color: #fde68a; }
+    .stat-card.warning .stat-value { color: var(--warning); }
+
+    /* -- SECTION HEADERS -------------------------------------- */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .section-header h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* -- CARDS ------------------------------------------------- */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .card-body { padding: 20px; }
+
+    /* -- SUBJECT CARDS ---------------------------------------- */
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .subject-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      transition: transform .2s, box-shadow .2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .subject-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .subject-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+    }
+    .subject-card.color-0::before { background: var(--primary); }
+    .subject-card.color-1::before { background: var(--secondary); }
+    .subject-card.color-2::before { background: var(--success); }
+    .subject-card.color-3::before { background: var(--warning); }
+    .subject-card.color-4::before { background: #ec4899; }
+    .subject-card.color-5::before { background: #8b5cf6; }
+
+    .subject-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .subject-exam {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .subject-progress-bar {
+      background: var(--surface2);
+      border-radius: 99px;
+      height: 7px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .subject-progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--primary);
+      transition: width .5s ease;
+    }
+    .subject-progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .subject-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .badge {
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-urgent { background: var(--danger-bg); color: var(--danger); }
+    .badge-soon { background: var(--warning-bg); color: var(--warning); }
+    .badge-ok { background: var(--success-bg); color: var(--success); }
+    .badge-weak { background: #fce7f3; color: #db2777; }
+
+    .subject-card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* -- ADD SUBJECT FORM ------------------------------------- */
+    .add-subject-card {
+      background: var(--primary-bg);
+      border: 2px dashed #c7d2fe;
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .add-subject-card h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 16px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99,102,241,.12);
+    }
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    /* -- STUDY PLAN ------------------------------------------- */
+    .plan-day-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: var(--radius) var(--radius) 0 0;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .plan-tasks { }
+
+    .plan-task {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background .15s;
+    }
+    .plan-task:last-child { border-bottom: none; }
+    .plan-task:hover { background: var(--surface2); }
+    .plan-task.done { opacity: .55; }
+    .plan-task.done .task-title { text-decoration: line-through; }
+
+    .task-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all .2s;
+      background: #fff;
+    }
+    .task-check.checked {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .task-check.checked::after { content: '?'; font-size: 13px; font-weight: 700; }
+
+    .task-info { flex: 1; min-width: 0; }
+    .task-title { font-size: 14px; font-weight: 600; color: var(--text); }
+    .task-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .task-priority {
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .priority-high { background: var(--danger-bg); color: var(--danger); }
+    .priority-medium { background: var(--warning-bg); color: var(--warning); }
+    .priority-low { background: var(--success-bg); color: var(--success); }
+
+    /* -- PROGRESS BAR ----------------------------------------- */
+    .global-progress {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    .global-progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+    .global-progress-header h3 { font-size: 16px; font-weight: 700; }
+    .global-progress-header .pct { font-size: 28px; font-weight: 800; color: var(--primary); }
+
+    .progress-bar-track {
+      background: var(--surface2);
+      border-radius: 99px;
+      height: 14px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+      transition: width .6s cubic-bezier(.34,1.56,.64,1);
+      position: relative;
+    }
+    .progress-bar-fill::after {
+      content: '';
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 6px;
+      background: rgba(255,255,255,.5);
+      border-radius: 99px;
+    }
+
+    /* -- CHARTS SECTION --------------------------------------- */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 700px) { .charts-grid { grid-template-columns: 1fr; } }
+
+    .chart-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .chart-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    .chart-container { position: relative; height: 220px; }
+
+    /* -- SUGGESTIONS ------------------------------------------ */
+    .suggestions-list { display: flex; flex-direction: column; gap: 12px; }
+    .suggestion-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .suggestion-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .suggestion-icon.focus { background: var(--primary-bg); }
+    .suggestion-icon.urgent { background: var(--danger-bg); }
+    .suggestion-icon.revise { background: var(--warning-bg); }
+    .suggestion-icon.weak { background: #fce7f3; }
+    .suggestion-text strong { font-size: 14px; font-weight: 700; color: var(--text); display: block; }
+    .suggestion-text span { font-size: 13px; color: var(--text-muted); }
+
+    /* -- EMPTY STATE ------------------------------------------ */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state .empty-icon { font-size: 52px; margin-bottom: 16px; }
+    .empty-state h3 { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .empty-state p { font-size: 14px; }
+
+    /* -- RESPONSIVE ------------------------------------------- */
+    @media (max-width: 640px) {
+      .app-header { padding: 0 16px; }
+      .app-body { padding: 20px 16px; }
+      .nav-tabs { display: none; }
+      .mobile-nav { display: flex !important; }
+      .welcome-banner { flex-direction: column; }
+      .welcome-banner .banner-icon { display: none; }
+      .welcome-banner { padding: 20px; }
+      .welcome-banner h2 { font-size: 20px; }
+      .auth-card { padding: 28px 20px; }
+    }
+
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 200;
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+    }
+    .mobile-nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color .2s;
+    }
+    .mobile-nav-item.active { color: var(--primary); }
+    .mobile-nav-icon { font-size: 20px; }
+
+    @media (max-width: 640px) {
+      .app-body { padding-bottom: 90px; }
+    }
+
+    /* -- GRID LAYOUT HELPERS ---------------------------------- */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+
+    .mb-6 { margin-bottom: 6px; }
+    .mb-12 { margin-bottom: 12px; }
+    .mb-16 { margin-bottom: 16px; }
+    .mb-24 { margin-bottom: 24px; }
+
+    /* -- MODAL ------------------------------------------------- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.25);
+      transform: translateY(12px);
+      transition: transform .25s;
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal h3 { font-size: 18px; font-weight: 800; margin-bottom: 20px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+
+    /* -- STUDY SESSION TIMER ----------------------------------- */
+    .timer-widget {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      border-radius: var(--radius);
+      padding: 20px;
+      color: #fff;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .timer-info h4 { font-size: 13px; opacity: .7; font-weight: 500; margin-bottom: 4px; }
+    .timer-display { font-size: 36px; font-weight: 800; letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+    .timer-controls { display: flex; gap: 8px; }
+    .timer-btn {
+      background: rgba(255,255,255,.15);
+      border: none;
+      color: #fff;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background .2s;
+    }
+    .timer-btn:hover { background: rgba(255,255,255,.25); }
+    .timer-btn.active { background: var(--success); }
+  </style>
+</head>
+<body>
+
+<!-- AUTH PAGE -->
+<div id="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <span class="logo-icon">??</span>
+      <h1>StudyAI Planner</h1>
+      <p>Your intelligent study companion</p>
+    </div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchTab('login')">Log in</div>
+      <div class="auth-tab" onclick="switchTab('signup')">Sign up</div>
+    </div>
+
+    <div id="auth-error" class="error-msg mb-12"></div>
+
+    <!-- LOGIN FORM -->
+    <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@example.com" required />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="��������" required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Log in</button>
+    </form>
+
+    <!-- SIGNUP FORM -->
+    <form id="signup-form" class="auth-form" style="display:none" onsubmit="handleSignup(event)">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="signup-name" placeholder="Alex Johnson" required />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="signup-email" placeholder="you@example.com" required />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signup-password" placeholder="At least 6 characters" minlength="6" required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Create account</button>
+    </form>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <header class="app-header">
+    <div class="header-logo">
+      <span class="logo-icon">??</span>
+      StudyAI
+    </div>
+    <div class="nav-tabs" id="nav-tabs">
+      <div class="nav-tab active" onclick="switchView('dashboard')">Dashboard</div>
+      <div class="nav-tab" onclick="switchView('subjects')">Subjects</div>
+      <div class="nav-tab" onclick="switchView('plan')">Study Plan</div>
+      <div class="nav-tab" onclick="switchView('progress')">Progress</div>
+    </div>
+    <div class="header-right">
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <span id="user-name-display">User</span>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="handleLogout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <!-- DASHBOARD VIEW -->
+    <div class="view active" id="view-dashboard">
+      <div class="welcome-banner">
+        <div>
+          <h2 id="welcome-heading">Good morning! ??</h2>
+          <p id="welcome-sub">You have subjects to review today. Keep going!</p>
+        </div>
+        <div class="banner-icon">??</div>
+      </div>
+
+      <div class="stats-row" id="stats-row"></div>
+
+      <div class="global-progress mb-24">
+        <div class="global-progress-header">
+          <h3>Overall Progress Today</h3>
+          <span class="pct" id="progress-pct">0%</span>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="section-header">
+            <h3>Today's Tasks</h3>
+            <button class="btn btn-primary btn-sm" onclick="switchView('plan')">View all</button>
+          </div>
+          <div class="card" id="dashboard-tasks">
+            <div class="empty-state" style="padding:30px">
+              <div class="empty-icon">??</div>
+              <p>No tasks yet. Add subjects to get started.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="section-header">
+            <h3>AI Suggestions</h3>
+          </div>
+          <div id="dashboard-suggestions" class="suggestions-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBJECTS VIEW -->
+    <div class="view" id="view-subjects">
+      <div class="section-header mb-24">
+        <h3>My Subjects</h3>
+      </div>
+      <div class="subjects-grid" id="subjects-grid"></div>
+    </div>
+
+    <!-- STUDY PLAN VIEW -->
+    <div class="view" id="view-plan">
+      <div class="section-header mb-24">
+        <h3>Daily Study Plan</h3>
+        <button class="btn btn-primary btn-sm" onclick="regeneratePlan()">?? Regenerate</button>
+      </div>
+      <div id="plan-container"></div>
+    </div>
+
+    <!-- PROGRESS VIEW -->
+    <div class="view" id="view-progress">
+      <div class="section-header mb-24">
+        <h3>Progress Analytics</h3>
+      </div>
+
+      <div class="charts-grid mb-24">
+        <div class="chart-card">
+          <h3>Daily Completion (This Week)</h3>
+          <div class="chart-container"><canvas id="chart-daily"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Subject Progress Overview</h3>
+          <div class="chart-container"><canvas id="chart-subjects"></canvas></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="chart-card">
+          <h3>Completion Trend</h3>
+          <div class="chart-container"><canvas id="chart-trend"></canvas></div>
+        </div>
+        <div>
+          <h3 class="mb-16" style="font-size:16px;font-weight:700;">Weak Subjects</h3>
+          <div id="weak-subjects-list" class="suggestions-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile nav -->
+  <nav class="mobile-nav">
+    <div class="mobile-nav-item active" onclick="switchView('dashboard')">
+      <div class="mobile-nav-icon">??</div>
+      Dashboard
+    </div>
+    <div class="mobile-nav-item" onclick="switchView('subjects')">
+      <div class="mobile-nav-icon">??</div>
+      Subjects
+    </div>
+    <div class="mobile-nav-item" onclick="switchView('plan')">
+      <div class="mobile-nav-icon">??</div>
+      Plan
+    </div>
+    <div class="mobile-nav-item" onclick="switchView('progress')">
+      <div class="mobile-nav-icon">??</div>
+      Progress
+    </div>
+  </nav>
+</div>
+
+<!-- ADD SUBJECT MODAL -->
+<div class="modal-overlay" id="add-subject-modal">
+  <div class="modal">
+    <h3>Add New Subject</h3>
+    <div class="form-group mb-16">
+      <label class="field-label">Subject Name *</label>
+      <input type="text" class="form-control" id="new-subject-name" placeholder="e.g. Mathematics, Chemistry..." />
+    </div>
+    <div class="form-row">
+      <div>
+        <label class="field-label">Exam Date *</label>
+        <input type="date" class="form-control" id="new-subject-date" />
+      </div>
+      <div>
+        <label class="field-label">Daily Study Hours</label>
+        <input type="number" class="form-control" id="new-subject-hours" min="0.5" max="8" step="0.5" value="2" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="field-label">Difficulty (1=easy, 5=hard)</label>
+      <input type="range" id="new-subject-diff" min="1" max="5" value="3" style="width:100%;margin-top:6px" />
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-top:4px">
+        <span>Easy</span><span id="diff-label">Medium (3)</span><span>Hard</span>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('add-subject-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addSubject()">Add Subject</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT SUBJECT MODAL -->
+<div class="modal-overlay" id="edit-subject-modal">
+  <div class="modal">
+    <h3>Edit Subject</h3>
+    <input type="hidden" id="edit-subject-id" />
+    <div class="form-group mb-16">
+      <label class="field-label">Subject Name</label>
+      <input type="text" class="form-control" id="edit-subject-name" />
+    </div>
+    <div class="form-row">
+      <div>
+        <label class="field-label">Exam Date</label>
+        <input type="date" class="form-control" id="edit-subject-date" />
+      </div>
+      <div>
+        <label class="field-label">Daily Study Hours</label>
+        <input type="number" class="form-control" id="edit-subject-hours" min="0.5" max="8" step="0.5" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('edit-subject-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditSubject()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------------------------------------------------
+   STATE & STORAGE
+--------------------------------------------------- */
+let currentUser = null;
+let charts = {};
+
+function loadState(key) {
+  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+}
+function saveState(key, val) {
+  localStorage.setItem(key, JSON.stringify(val));
+}
+
+function getUsers() { return loadState('sp_users') || {}; }
+function saveUsers(u) { saveState('sp_users', u); }
+
+function getUserData() {
+  if (!currentUser) return { subjects: [], plan: {}, history: {} };
+  return loadState(`sp_data_${currentUser.email}`) || { subjects: [], plan: {}, history: {} };
+}
+function saveUserData(data) {
+  if (!currentUser) return;
+  saveState(`sp_data_${currentUser.email}`, data);
+}
+
+/* ---------------------------------------------------
+   AUTH
+--------------------------------------------------- */
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t, i) => {
+    t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'signup'));
+  });
+  document.getElementById('login-form').style.display = tab === 'login' ? 'flex' : 'none';
+  document.getElementById('signup-form').style.display = tab === 'signup' ? 'flex' : 'none';
+  hideError();
+}
+
+function showError(msg) {
+  const el = document.getElementById('auth-error');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+function hideError() {
+  document.getElementById('auth-error').classList.remove('show');
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value.trim();
+  const pw = document.getElementById('login-password').value;
+  const users = getUsers();
+  if (!users[email]) return showError('No account found. Please sign up first.');
+  if (users[email].password !== btoa(pw)) return showError('Incorrect password.');
+  loginUser({ email, name: users[email].name });
+}
+
+function handleSignup(e) {
+  e.preventDefault();
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const pw = document.getElementById('signup-password').value;
+  const users = getUsers();
+  if (users[email]) return showError('An account already exists with this email.');
+  users[email] = { name, password: btoa(pw) };
+  saveUsers(users);
+  loginUser({ email, name });
+}
+
+function loginUser(user) {
+  currentUser = user;
+  saveState('sp_session', user);
+  document.getElementById('auth-page').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  initApp();
+}
+
+function handleLogout() {
+  currentUser = null;
+  localStorage.removeItem('sp_session');
+  destroyCharts();
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth-page').style.display = 'flex';
+  switchView('dashboard');
+}
+
+/* Check for existing session */
+(function() {
+  const session = loadState('sp_session');
+  if (session && session.email) {
+    const users = getUsers();
+    if (users[session.email]) {
+      currentUser = session;
+      document.getElementById('auth-page').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      initApp();
+    }
+  }
+})();
+
+/* ---------------------------------------------------
+   APP INIT
+--------------------------------------------------- */
+function initApp() {
+  const name = currentUser.name.split(' ')[0];
+  document.getElementById('user-name-display').textContent = name;
+  document.getElementById('user-avatar').textContent = name[0].toUpperCase();
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('welcome-heading').textContent = `${greeting}, ${name}! ??`;
+
+  renderAll();
+}
+
+function renderAll() {
+  const data = getUserData();
+  generateDailyPlan(data);
+  renderDashboard(data);
+  renderSubjects(data);
+  renderPlan(data);
+}
+
+/* ---------------------------------------------------
+   VIEWS
+--------------------------------------------------- */
+let currentView = 'dashboard';
+
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(`view-${view}`).classList.add('active');
+
+  document.querySelectorAll('.nav-tab').forEach((t, i) => {
+    const views = ['dashboard','subjects','plan','progress'];
+    t.classList.toggle('active', views[i] === view);
+  });
+  document.querySelectorAll('.mobile-nav-item').forEach((t, i) => {
+    const views = ['dashboard','subjects','plan','progress'];
+    t.classList.toggle('active', views[i] === view);
+  });
+
+  if (view === 'progress') renderProgressCharts();
+}
+
+/* ---------------------------------------------------
+   SUBJECTS
+--------------------------------------------------- */
+function openAddSubjectModal() {
+  const modal = document.getElementById('add-subject-modal');
+  modal.classList.add('open');
+  document.getElementById('new-subject-name').value = '';
+  // Set min date to tomorrow
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  document.getElementById('new-subject-date').min = tomorrow.toISOString().split('T')[0];
+  document.getElementById('new-subject-date').value = '';
+  document.getElementById('new-subject-hours').value = 2;
+  document.getElementById('new-subject-diff').value = 3;
+  document.getElementById('diff-label').textContent = 'Medium (3)';
+}
+
+document.getElementById('new-subject-diff').addEventListener('input', function() {
+  const labels = ['', 'Very Easy (1)', 'Easy (2)', 'Medium (3)', 'Hard (4)', 'Very Hard (5)'];
+  document.getElementById('diff-label').textContent = labels[this.value];
+});
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function addSubject() {
+  const name = document.getElementById('new-subject-name').value.trim();
+  const date = document.getElementById('new-subject-date').value;
+  const hours = parseFloat(document.getElementById('new-subject-hours').value) || 2;
+  const diff = parseInt(document.getElementById('new-subject-diff').value) || 3;
+
+  if (!name) return alert('Please enter a subject name.');
+  if (!date) return alert('Please select an exam date.');
+
+  const data = getUserData();
+  data.subjects.push({
+    id: Date.now(),
+    name,
+    examDate: date,
+    dailyHours: hours,
+    difficulty: diff,
+    progress: 0,
+    createdAt: new Date().toISOString()
+  });
+  saveUserData(data);
+  closeModal('add-subject-modal');
+  renderAll();
+}
+
+function openEditModal(id) {
+  const data = getUserData();
+  const subj = data.subjects.find(s => s.id === id);
+  if (!subj) return;
+
+  document.getElementById('edit-subject-id').value = id;
+  document.getElementById('edit-subject-name').value = subj.name;
+  document.getElementById('edit-subject-date').value = subj.examDate;
+  document.getElementById('edit-subject-hours').value = subj.dailyHours;
+  document.getElementById('edit-subject-modal').classList.add('open');
+}
+
+function saveEditSubject() {
+  const id = parseInt(document.getElementById('edit-subject-id').value);
+  const name = document.getElementById('edit-subject-name').value.trim();
+  const date = document.getElementById('edit-subject-date').value;
+  const hours = parseFloat(document.getElementById('edit-subject-hours').value) || 2;
+
+  if (!name || !date) return alert('Please fill in all fields.');
+
+  const data = getUserData();
+  const subj = data.subjects.find(s => s.id === id);
+  if (subj) { subj.name = name; subj.examDate = date; subj.dailyHours = hours; }
+  saveUserData(data);
+  closeModal('edit-subject-modal');
+  renderAll();
+}
+
+function deleteSubject(id) {
+  if (!confirm('Delete this subject?')) return;
+  const data = getUserData();
+  data.subjects = data.subjects.filter(s => s.id !== id);
+  // Remove plan tasks for this subject
+  const today = todayKey();
+  if (data.plan[today]) {
+    data.plan[today] = data.plan[today].filter(t => t.subjectId !== id);
+  }
+  saveUserData(data);
+  renderAll();
+}
+
+function daysUntil(dateStr) {
+  const exam = new Date(dateStr + 'T00:00:00');
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  return Math.ceil((exam - now) / 86400000);
+}
+
+function getSubjectStatus(days) {
+  if (days <= 3) return 'urgent';
+  if (days <= 7) return 'soon';
+  return 'ok';
+}
+
+function renderSubjects(data) {
+  const grid = document.getElementById('subjects-grid');
+  const colors = ['color-0','color-1','color-2','color-3','color-4','color-5'];
+
+  let html = `
+    <div class="add-subject-card subjects-grid" style="grid-column:1/-1">
+      <h4>+ Add New Subject</h4>
+      <div class="form-row" style="margin-bottom:0">
+        <button class="btn btn-primary" onclick="openAddSubjectModal()">Add Subject</button>
+      </div>
+    </div>
+  `;
+
+  if (data.subjects.length === 0) {
+    html += `<div class="empty-state" style="grid-column:1/-1;padding:40px 20px">
+      <div class="empty-icon">??</div>
+      <h3>No subjects yet</h3>
+      <p>Add your first subject to start planning!</p>
+    </div>`;
+  } else {
+    data.subjects.forEach((subj, i) => {
+      const days = daysUntil(subj.examDate);
+      const status = getSubjectStatus(days);
+      const pct = Math.round(subj.progress || 0);
+      const colorClass = colors[i % colors.length];
+
+      let badge = '';
+      if (status === 'urgent') badge = `<span class="badge badge-urgent">? Exam in ${days}d</span>`;
+      else if (status === 'soon') badge = `<span class="badge badge-soon">?? ${days} days left</span>`;
+      else badge = `<span class="badge badge-ok">? ${days} days</span>`;
+
+      if (pct < 30 && data.subjects.length > 1) badge += `<span class="badge badge-weak">Needs attention</span>`;
+
+      html += `
+        <div class="subject-card ${colorClass}">
+          <div class="subject-name">${escHtml(subj.name)}</div>
+          <div class="subject-exam">?? Exam: ${formatDate(subj.examDate)}</div>
+          <div class="subject-progress-bar">
+            <div class="subject-progress-fill" style="width:${pct}%;background:${getBarColor(subj.difficulty)}"></div>
+          </div>
+          <div class="subject-progress-label">
+            <span>Progress</span>
+            <span>${pct}%</span>
+          </div>
+          <div class="subject-badges">${badge}</div>
+          <div class="subject-card-actions">
+            <button class="btn btn-secondary btn-sm" onclick="openEditModal(${subj.id})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteSubject(${subj.id})">Delete</button>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  grid.innerHTML = html;
+}
+
+function getBarColor(diff) {
+  const c = ['#10b981','#22d3ee','#6366f1','#f59e0b','#ef4444'];
+  return c[Math.min((diff || 3) - 1, 4)];
+}
+
+/* ---------------------------------------------------
+   STUDY PLAN GENERATION
+--------------------------------------------------- */
+function todayKey() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function generateDailyPlan(data) {
+  if (!data.subjects.length) return;
+
+  const today = todayKey();
+  // Always regenerate for today if plan is empty or stale
+  if (!data.plan[today] || data.plan[today].length === 0) {
+    data.plan[today] = buildPlanForDay(data.subjects, today);
+    saveUserData(data);
+  }
+}
+
+function buildPlanForDay(subjects, dayKey) {
+  const tasks = [];
+  // Sort by urgency (closer exam = higher priority)
+  const sorted = [...subjects].sort((a, b) => daysUntil(a.examDate) - daysUntil(b.examDate));
+
+  sorted.forEach((subj, idx) => {
+    const days = daysUntil(subj.examDate);
+    if (days <= 0) return; // Exam passed
+
+    const priority = days <= 3 ? 'high' : days <= 7 ? 'medium' : 'low';
+    const sessions = Math.ceil(subj.dailyHours / 1);
+    const sessionDur = Math.floor(60 / sessions);
+
+    const sessionTypes = ['Study & understand concepts', 'Practice problems', 'Review notes', 'Solve past papers', 'Quick revision'];
+
+    for (let s = 0; s < Math.min(sessions, 3); s++) {
+      const typeIdx = (idx + s) % sessionTypes.length;
+      const startHour = 8 + s * (sessionDur + 10);
+      tasks.push({
+        id: `${dayKey}-${subj.id}-${s}`,
+        subjectId: subj.id,
+        subjectName: subj.name,
+        title: `${subj.name}: ${sessionTypes[typeIdx]}`,
+        duration: `${sessionDur} min`,
+        time: `${String(startHour).padStart(2,'0')}:00`,
+        priority,
+        done: false
+      });
+    }
+  });
+
+  return tasks;
+}
+
+function regeneratePlan() {
+  const data = getUserData();
+  const today = todayKey();
+  data.plan[today] = buildPlanForDay(data.subjects, today);
+  saveUserData(data);
+  renderAll();
+}
+
+function toggleTask(taskId) {
+  const data = getUserData();
+  const today = todayKey();
+  const tasks = data.plan[today] || [];
+  const task = tasks.find(t => t.id === taskId);
+  if (!task) return;
+
+  task.done = !task.done;
+
+  // Update subject progress
+  const allTasksForSubj = tasks.filter(t => t.subjectId === task.subjectId);
+  const doneForSubj = allTasksForSubj.filter(t => t.done).length;
+  const progress = Math.round((doneForSubj / allTasksForSubj.length) * 100);
+
+  const subj = data.subjects.find(s => s.id === task.subjectId);
+  if (subj) subj.progress = Math.max(subj.progress || 0, progress);
+
+  // Track in history
+  if (!data.history) data.history = {};
+  if (!data.history[today]) data.history[today] = { total: 0, done: 0 };
+  data.history[today].total = tasks.length;
+  data.history[today].done = tasks.filter(t => t.done).length;
+
+  saveUserData(data);
+  renderAll();
+  if (currentView === 'progress') renderProgressCharts();
+}
+
+/* ---------------------------------------------------
+   RENDER PLAN
+--------------------------------------------------- */
+function renderPlan(data) {
+  const container = document.getElementById('plan-container');
+  const today = todayKey();
+  const tasks = data.plan[today] || [];
+
+  if (!data.subjects.length) {
+    container.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">??</div>
+      <h3>No plan yet</h3>
+      <p>Add subjects first, then your daily plan will appear here.</p>
+    </div>`;
+    return;
+  }
+
+  if (!tasks.length) {
+    container.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">??</div>
+      <h3>All done for today!</h3>
+      <p>Great job! Come back tomorrow for more tasks.</p>
+    </div>`;
+    return;
+  }
+
+  const done = tasks.filter(t => t.done).length;
+  const dayLabel = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+  let html = `
+    <div class="card">
+      <div class="plan-day-header">
+        ?? ${dayLabel}
+        <span style="margin-left:auto;font-size:13px;opacity:.8">${done}/${tasks.length} completed</span>
+      </div>
+      <div class="plan-tasks">
+  `;
+
+  tasks.forEach(task => {
+    const prioClass = `priority-${task.priority}`;
+    html += `
+      <div class="plan-task ${task.done ? 'done' : ''}" id="task-${task.id}">
+        <div class="task-check ${task.done ? 'checked' : ''}" onclick="toggleTask('${task.id}')"></div>
+        <div class="task-info">
+          <div class="task-title">${escHtml(task.title)}</div>
+          <div class="task-meta">?? ${task.time} � ? ${task.duration}</div>
+        </div>
+        <span class="task-priority ${prioClass}">${capitalize(task.priority)}</span>
+      </div>
+    `;
+  });
+
+  html += `</div></div>`;
+  container.innerHTML = html;
+}
+
+/* ---------------------------------------------------
+   DASHBOARD
+--------------------------------------------------- */
+function renderDashboard(data) {
+  const today = todayKey();
+  const tasks = data.plan[today] || [];
+  const done = tasks.filter(t => t.done).length;
+  const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+
+  // Progress bar
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+
+  // Welcome sub
+  const remaining = tasks.filter(t => !t.done).length;
+  document.getElementById('welcome-sub').textContent =
+    remaining > 0 ? `You have ${remaining} task${remaining > 1 ? 's' : ''} remaining today. Keep going!`
+    : tasks.length > 0 ? 'All tasks done for today! Great work! ??'
+    : 'Add subjects to generate your study plan.';
+
+  // Stats
+  const upcoming = data.subjects.filter(s => daysUntil(s.examDate) <= 7).length;
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-card primary">
+      <div class="stat-label">Subjects</div>
+      <div class="stat-value">${data.subjects.length}</div>
+      <div class="stat-sub">Total subjects added</div>
+    </div>
+    <div class="stat-card success">
+      <div class="stat-label">Today's Progress</div>
+      <div class="stat-value">${pct}%</div>
+      <div class="stat-sub">${done}/${tasks.length} tasks done</div>
+    </div>
+    <div class="stat-card warning">
+      <div class="stat-label">Upcoming Exams</div>
+      <div class="stat-value">${upcoming}</div>
+      <div class="stat-sub">Within 7 days</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Study Streak</div>
+      <div class="stat-value">${calcStreak(data)}??</div>
+      <div class="stat-sub">Consecutive days</div>
+    </div>
+  `;
+
+  // Dashboard tasks (first 4)
+  const tasksEl = document.getElementById('dashboard-tasks');
+  if (!tasks.length) {
+    tasksEl.innerHTML = `<div class="empty-state" style="padding:30px">
+      <div class="empty-icon">??</div>
+      <p>No tasks yet. Add subjects to get started.</p>
+    </div>`;
+  } else {
+    let html = '<div class="plan-tasks">';
+    tasks.slice(0, 4).forEach(task => {
+      html += `
+        <div class="plan-task ${task.done ? 'done' : ''}">
+          <div class="task-check ${task.done ? 'checked' : ''}" onclick="toggleTask('${task.id}')"></div>
+          <div class="task-info">
+            <div class="task-title">${escHtml(task.title)}</div>
+            <div class="task-meta">? ${task.duration}</div>
+          </div>
+        </div>
+      `;
+    });
+    if (tasks.length > 4) {
+      html += `<div style="padding:12px 20px;text-align:center">
+        <button class="btn btn-secondary btn-sm" onclick="switchView('plan')">View all ${tasks.length} tasks</button>
+      </div>`;
+    }
+    html += '</div>';
+    tasksEl.innerHTML = html;
+  }
+
+  // Suggestions
+  renderSuggestions(data);
+}
+
+function renderSuggestions(data) {
+  const el = document.getElementById('dashboard-suggestions');
+  const suggestions = generateSuggestions(data);
+
+  if (!suggestions.length) {
+    el.innerHTML = `<div class="suggestion-item">
+      <div class="suggestion-icon focus">??</div>
+      <div class="suggestion-text">
+        <strong>Add some subjects</strong>
+        <span>Your AI suggestions will appear here once you add subjects.</span>
+      </div>
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = suggestions.map(s => `
+    <div class="suggestion-item">
+      <div class="suggestion-icon ${s.type}">${s.icon}</div>
+      <div class="suggestion-text">
+        <strong>${escHtml(s.title)}</strong>
+        <span>${escHtml(s.body)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function generateSuggestions(data) {
+  const suggestions = [];
+  const today = todayKey();
+  const tasks = data.plan[today] || [];
+
+  if (!data.subjects.length) return suggestions;
+
+  // Focus suggestion
+  const sorted = [...data.subjects].sort((a, b) => daysUntil(a.examDate) - daysUntil(b.examDate));
+  if (sorted.length) {
+    const focus = sorted[0];
+    suggestions.push({
+      type: 'focus',
+      icon: '??',
+      title: `Focus on ${focus.name} today`,
+      body: `Exam in ${daysUntil(focus.examDate)} days � make it your priority!`
+    });
+  }
+
+  // Urgent exam
+  data.subjects.forEach(s => {
+    const days = daysUntil(s.examDate);
+    if (days > 0 && days <= 3) {
+      suggestions.push({
+        type: 'urgent',
+        icon: '??',
+        title: `Revise ${s.name} � exam is very near!`,
+        body: `Only ${days} day${days > 1 ? 's' : ''} left. Focus on key topics and past papers.`
+      });
+    }
+  });
+
+  // Upcoming exams
+  data.subjects.forEach(s => {
+    const days = daysUntil(s.examDate);
+    if (days > 3 && days <= 7) {
+      suggestions.push({
+        type: 'revise',
+        icon: '??',
+        title: `Revise ${s.name} this week`,
+        body: `Exam on ${formatDate(s.examDate)} � ${days} days to prepare.`
+      });
+    }
+  });
+
+  // Weak subjects (progress < 30%)
+  data.subjects.filter(s => (s.progress || 0) < 30 && daysUntil(s.examDate) > 0).forEach(s => {
+    suggestions.push({
+      type: 'weak',
+      icon: '?',
+      title: `Boost your ${s.name} progress`,
+      body: `Only ${s.progress || 0}% progress. Increase your daily study time.`
+    });
+  });
+
+  // Today's progress praise
+  const done = tasks.filter(t => t.done).length;
+  if (done > 0 && tasks.length > 0) {
+    const pct = Math.round((done / tasks.length) * 100);
+    suggestions.push({
+      type: 'focus',
+      icon: '??',
+      title: `Great progress today!`,
+      body: `You've completed ${pct}% of today's plan. Keep up the momentum!`
+    });
+  }
+
+  return suggestions.slice(0, 4);
+}
+
+function calcStreak(data) {
+  if (!data.history) return 0;
+  let streak = 0;
+  const d = new Date();
+  while (true) {
+    const key = d.toISOString().split('T')[0];
+    const entry = data.history[key];
+    if (entry && entry.done > 0) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    } else break;
+  }
+  return streak;
+}
+
+/* ---------------------------------------------------
+   PROGRESS CHARTS
+--------------------------------------------------- */
+function destroyCharts() {
+  Object.values(charts).forEach(c => { try { c.destroy(); } catch {} });
+  charts = {};
+}
+
+function renderProgressCharts() {
+  const data = getUserData();
+  destroyCharts();
+
+  // --- Daily completion chart (bar, last 7 days) ---
+  const last7 = [];
+  const last7Labels = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = d.toISOString().split('T')[0];
+    const entry = data.history ? data.history[key] : null;
+    const pct = entry && entry.total > 0 ? Math.round((entry.done / entry.total) * 100) : 0;
+    last7.push(pct);
+    last7Labels.push(d.toLocaleDateString('en-US', { weekday: 'short' }));
+  }
+
+  const ctxDaily = document.getElementById('chart-daily').getContext('2d');
+  charts.daily = new Chart(ctxDaily, {
+    type: 'bar',
+    data: {
+      labels: last7Labels,
+      datasets: [{
+        label: 'Completion %',
+        data: last7,
+        backgroundColor: last7.map(v => v >= 80 ? '#10b981' : v >= 50 ? '#6366f1' : '#f59e0b'),
+        borderRadius: 6,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' }, grid: { color: '#f1f5f9' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // --- Subject progress donut ---
+  const ctxSubjects = document.getElementById('chart-subjects').getContext('2d');
+  const subjectColors = ['#6366f1','#06b6d4','#10b981','#f59e0b','#ec4899','#8b5cf6'];
+  charts.subjects = new Chart(ctxSubjects, {
+    type: 'doughnut',
+    data: {
+      labels: data.subjects.length ? data.subjects.map(s => s.name) : ['No subjects'],
+      datasets: [{
+        data: data.subjects.length ? data.subjects.map(s => Math.max(s.progress || 0, 1)) : [1],
+        backgroundColor: data.subjects.length ? data.subjects.map((_, i) => subjectColors[i % subjectColors.length]) : ['#e2e8f0'],
+        borderWidth: 2,
+        borderColor: '#fff'
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 12 }, padding: 12 } },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw}%` } }
+      },
+      cutout: '65%'
+    }
+  });
+
+  // --- Trend line chart ---
+  const ctxTrend = document.getElementById('chart-trend').getContext('2d');
+  charts.trend = new Chart(ctxTrend, {
+    type: 'line',
+    data: {
+      labels: last7Labels,
+      datasets: [{
+        label: 'Tasks done %',
+        data: last7,
+        borderColor: '#6366f1',
+        backgroundColor: 'rgba(99,102,241,.1)',
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#6366f1',
+        pointRadius: 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' }, grid: { color: '#f1f5f9' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // --- Weak subjects ---
+  renderWeakSubjects(data);
+}
+
+function renderWeakSubjects(data) {
+  const el = document.getElementById('weak-subjects-list');
+  const weak = data.subjects.filter(s => (s.progress || 0) < 50 && daysUntil(s.examDate) > 0)
+    .sort((a, b) => (a.progress || 0) - (b.progress || 0));
+
+  if (!weak.length) {
+    el.innerHTML = `<div class="suggestion-item">
+      <div class="suggestion-icon focus">??</div>
+      <div class="suggestion-text">
+        <strong>All subjects look good!</strong>
+        <span>Keep maintaining your progress across all subjects.</span>
+      </div>
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = weak.map(s => `
+    <div class="suggestion-item">
+      <div class="suggestion-icon weak">?</div>
+      <div class="suggestion-text">
+        <strong>${escHtml(s.name)}</strong>
+        <span>${s.progress || 0}% complete � Exam: ${formatDate(s.examDate)}</span>
+        <div style="margin-top:8px">
+          <div class="subject-progress-bar">
+            <div class="subject-progress-fill" style="width:${s.progress || 0}%;background:${(s.progress||0)<30?'#ef4444':'#f59e0b'}"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ---------------------------------------------------
+   HELPERS
+--------------------------------------------------- */
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function formatDate(d) {
+  if (!d) return '';
+  return new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function capitalize(s) { return s ? s[0].toUpperCase() + s.slice(1) : ''; }
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+</script>
+</body>
+</html>
